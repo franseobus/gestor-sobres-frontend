@@ -24,3 +24,14 @@ export function actualizarSobre(sobreId, sobre) {
     body: JSON.stringify(sobre),
   })
 }
+
+/**
+ * Desactiva definitivamente un sobre.
+ *
+ * @param {number} sobreId Identificador del sobre.
+ */
+export function desactivarSobre(sobreId) {
+  return authenticatedApiRequest(`/api/sobres/${sobreId}`, {
+    method: 'DELETE',
+  })
+}

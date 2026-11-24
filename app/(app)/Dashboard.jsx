@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from 'react'
 import { ScrollView, View, Pressable, Text } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -12,6 +13,7 @@ import SaludoCard from '../../components/componentesMain/SaludoCard.jsx'
 import IngresosCard from '../../components/componentesMain/IngresosCard.jsx'
 import GastosCard from '../../components/componentesMain/GastosCard.jsx'
 import IngresoPuntualCard from '../../components/componentesMain/IngresoPuntualCard.jsx'
+import ResumenMensual from '../../components/componentesMain/ResumenMensual.jsx'
 import ListaSobres from '../../components/sobres/ListaSobres.jsx'
 
 const Dashboard = () => {
@@ -83,11 +85,15 @@ const Dashboard = () => {
         <SaludoCard />
         <BalanceCard />
         <NoAsignadoCard />
+
         <View className="flex-row gap-4">
           <IngresosCard />
           <GastosCard />
         </View>
+
         <IngresoPuntualCard />
+
+        <ResumenMensual />
 
         <ListaSobres />
       </ScrollView>

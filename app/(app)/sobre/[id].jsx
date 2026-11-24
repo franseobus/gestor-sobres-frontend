@@ -20,6 +20,7 @@ import {
   transferirPresupuesto,
 } from '../../../src/services/presupuestoService.js'
 import { registrarMovimiento } from '../../../src/services/movimientoService.js'
+import { desactivarSobre } from '../../../src/services/sobreService.js'
 import FormularioSobre from '../../../components/sobres/FormularioSobre.jsx'
 
 const obtenerFechaLocal = () => {
@@ -84,6 +85,11 @@ const DetalleSobre = () => {
 
   // Estado del modal de edición.
   const [modalEdicionVisible, setModalEdicionVisible] = useState(false)
+
+  // Estados del modal de eliminación.
+  const [modalEliminacionVisible, setModalEliminacionVisible] = useState(false)
+  const [eliminandoSobre, setEliminandoSobre] = useState(false)
+  const [errorEliminacion, setErrorEliminacion] = useState('')
 
   // Estados del modal de asignación.
   const [modalAsignacionVisible, setModalAsignacionVisible] = useState(false)
@@ -211,6 +217,38 @@ const DetalleSobre = () => {
   // Finalizar la edición después de guardar los cambios.
   const finalizarEdicion = () => {
     setModalEdicionVisible(false)
+  }
+
+  // Abrir y cerrar la confirmación de eliminación.
+  const abrirModalEliminacion = () => {
+    setErrorEliminacion('')
+    setModalEliminacionVisible(true)
+  }
+
+  const cerrarModalEliminacion = () => {
+    if (eliminandoSobre) return
+    setModalEliminacionVisible(false)
+    setErrorEliminacion('')
+  }
+
+  // Desactivar el sobre y actualizar la información financiera.
+  const gestionarEliminacion = async () => {
+    if (eliminandoSobre) return
+    setErrorEliminacion('')
+    setEliminandoSobre(true)
+
+    try {
+      await desactivarSobre(Number(id))
+    } catch (error) {
+      console.error('Error al eliminar el sobre:', error)
+      setErrorEliminacion(error.message || 'No se pudo eliminar el sobre.')
+      setEliminandoSobre(false)
+      return
+    }
+
+    setModalEliminacionVisible(false)
+    await actualizarResumen()
+    router.replace('/Dashboard')
   }
 
   // Abrir el modal de asignación.
@@ -831,7 +869,73 @@ const DetalleSobre = () => {
             </>
           )}
         </View>
+        {/* Eliminación del sobre */}
+        <Pressable
+          onPress={abrirModalEliminacion}
+          className="mt-6 flex-row items-center justify-center gap-2 rounded-xl border border-red-500 px-4 py-3"
+        >
+          <Ionicons name="trash-outline" size={20} color={colorIconoGasto} />
+          <Text className="font-semibold text-red-700 dark:text-red-400">
+            Eliminar sobre
+          </Text>
+        </Pressable>
       </ScrollView>
+
+      {/* Modal de eliminación */}
+      <Modal
+        visible={modalEliminacionVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={cerrarModalEliminacion}
+      >
+        <View className="flex-1 justify-center bg-black/50 px-5 py-8">
+          <View className="max-h-full overflow-hidden rounded-2xl bg-white dark:bg-slate-800">
+            <ScrollView contentContainerClassName="p-6">
+              <Text className="text-xl font-bold text-gray-900 dark:text-white">
+                ¿Eliminar el sobre {sobre.nombre}?
+              </Text>
+              <Text className="mt-4 text-gray-700 dark:text-gray-300">
+                El saldo disponible ({formatearImporte(sobre.saldo)}) volverá al saldo sin asignar.
+              </Text>
+              <Text className="mt-3 text-gray-700 dark:text-gray-300">
+                Se desactivarán los gastos recurrentes asociados y se cancelarán sus obligaciones pendientes. Se conservará el historial.
+              </Text>
+              <Text className="mt-3 font-semibold text-red-700 dark:text-red-400">
+                Esta acción no se puede deshacer.
+              </Text>
+              {!!errorEliminacion && (
+                <Text className="mt-4 text-sm text-red-600 dark:text-red-400">
+                  {errorEliminacion}
+                </Text>
+              )}
+              <View className="mt-6 flex-row gap-3">
+                <Pressable
+                  onPress={cerrarModalEliminacion}
+                  disabled={eliminandoSobre}
+                  className="flex-1 items-center rounded-xl bg-gray-200 px-3 py-3 dark:bg-slate-700"
+                >
+                  <Text className="font-semibold text-gray-800 dark:text-white">
+                    Cancelar
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={gestionarEliminacion}
+                  disabled={eliminandoSobre}
+                  className={`flex-1 items-center justify-center rounded-xl px-3 py-3 ${
+                    eliminandoSobre ? 'bg-red-400' : 'bg-red-600'
+                  }`}
+                >
+                  {eliminandoSobre ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <Text className="font-semibold text-white">Eliminar</Text>
+                  )}
+                </Pressable>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       {/* Modal de edición */}
       <Modal
